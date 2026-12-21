@@ -1,0 +1,7 @@
+{
+  "narrator": { "voice": "zh-CN-YunjianNeural", "rate": "-22%", "volume": "+0%" },
+  "chu": { "voice": "zh-CN-XiaoxiaoNeural", "rate": "-8%", "volume": "+0%" },
+  "lu": { "voice": "zh-CN-YunxiNeural", "rate": "+12%", "volume": "+0%" },
+  "lin": { "voice": "zh-CN-XiaoyiNeural", "rate": "-18%", "volume": "-8%" },
+  "zhou": { "voice": "zh-CN-YunyangNeural", "rate": "-12%", "volume": "+0%" }
+}

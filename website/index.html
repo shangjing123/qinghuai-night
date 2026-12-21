@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a1213">
+  <meta name="description" content="青槐中学，23:47。五个人，六张学生证。听同伴的证词，亲手查验六处物证，在十幕校园规则怪谈中寻找出口。中文全程配音，在线免费游玩。">
+  <meta property="og:title" content="第六张学生证 · 青槐中学">
+  <meta property="og:description" content="五个人，六张学生证。空白的那一张，在等一张脸。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/shangjing123/qinghuai-night/main/docs/assets/qinghuai-night.png">
+  <title>第六张学生证 ｜ 青槐中学 · 规则怪谈</title>
+  <link rel="icon" href="./seal.svg">
+  <link rel="preload" href="./play/art/campus.webp" as="image">
+  <link rel="stylesheet" href="./intro.css">
+  <script defer src="./intro.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.27c-3.23.7-3.91-1.36-3.91-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.11-.12-.3-.51-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08.74.81 1.19 1.84 1.19 3.11 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.3c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+  </svg>
+  <main>
+    <section class="hero" id="intro" aria-labelledby="title">
+      <img class="campus" src="./play/art/campus.webp" alt="夜雨中的青槐中学，教学楼里只有一扇窗透出红光">
+      <div class="rain" aria-hidden="true"></div>
+      <header class="wrap">
+        <a class="brand" href="#intro"><img src="./seal.svg" width="42" height="42" alt="">青槐中学</a>
+        <nav aria-label="主导航">
+          <a href="#story">故事</a><a href="#guide">玩法</a><a href="#faq">常见问题</a>
+          <a class="gh" href="https://github.com/shangjing123/qinghuai-night" aria-label="GitHub 项目仓库"><svg><use href="#git"/></svg><span>GitHub</span><svg class="out"><use href="#out"/></svg></a>
+        </nav>
+      </header>
+      <div class="hero-content wrap">
+        <p class="scene"><span></span><time>23:47</time><i></i>高三四班</p>
+        <h1 id="title">第六张学生证</h1>
+        <p class="lead">五个人，六张学生证。<br>空白的那一张，在等一张脸。</p>
+        <div class="actions">
+          <a class="start" href="./play/">进入游戏<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <button class="listen" id="listen" aria-pressed="false"><svg aria-hidden="true"><use href="#sound"/></svg><span>听入场广播</span><time>00:26</time></button>
+        </div>
+        <audio id="radio" preload="none" src="./play/audio/welcome-a-edge-v1.mp3"></audio>
+        <div id="subtitle" role="status"></div>
+      </div>
+      <div class="wrap lower"><p>校园怪谈<i></i>互动推理<i></i>中文配音</p><a href="#story" aria-label="向下阅读故事"><svg><use href="#arrow"/></svg></a></div>
+    </section>
+
+    <section id="story" class="story wrap">
+      <div>
+        <p class="kicker">故事 · 值日生</p>
+        <h2>今晚，谁多答了一声？</h2>
+        <p>晚自习结束很久了。你和楚遥、陆川、林念、周既白留下来值日。讲台上摊着你们五个人的学生证。</p>
+        <p>对讲机亮了。一张没有照片的学生证，从讲台缝里滑了出来。</p>
+        <p>广播叫到了你的名字。</p>
+        <a class="textlink" href="./play/#text">阅读十幕剧情与选项<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <figure>
+        <button class="id" aria-pressed="false" aria-label="翻看空白学生证" aria-describedby="hint">
+          <span class="face front"><span class="card-title"><img alt="" src="./seal.svg">青槐中学<span>学生证</span></span><span class="details"><span class="photo"></span><span class="fields">姓　名 <b>　　　　　</b><br>班　级 <b>高三四班</b><br>编　号 <b>QH 00██</b></span></span><span class="stamp">校务<br>专用</span></span>
+          <span class="face back"><span class="card-title">学生须知</span><span class="rule">被点到的人，不得亲自应声。</span><span class="scribble">上次，是谁替我答的？</span></span>
+        </button>
+        <figcaption id="hint">点一下，翻到背面</figcaption>
+      </figure>
+    </section>
+
+    <section id="guide" class="guide">
+      <div class="wrap">
+        <div class="play-copy">
+          <p class="kicker">玩法 · 十幕一夜</p>
+          <h2>守则里，混进了谎话。</h2>
+          <div class="steps">
+            <button aria-pressed="true" data-screen="1"><span>01</span><strong>听同伴的证词</strong><small>四个人，四种声音。有人记得你在教室里做过的事，哪怕录音给出了另一个答案。</small></button>
+            <button aria-pressed="false" data-screen="2"><span>02</span><strong>亲手查验物证</strong><small>试试把光打到封条背后。六处物证散落在十幕里，随时能翻回旧记录，标记你怀疑的守则。</small></button>
+            <button aria-pressed="false" data-screen="3"><span>03</span><strong>带着选择走到天亮</strong><small>每幕只选一次。走错会留下墨痕，也可能与同伴走散。到校门后，四种结局等你收集。</small></button>
+          </div>
+        </div>
+        <figure class="screen">
+          <img src="./screens/1.png" width="390" height="844" alt="第一幕，楚遥和陆川讨论点名" loading="lazy">
+          <figcaption aria-live="polite">01　高三四班 · 值日生</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="faq" class="faq wrap">
+      <h2>入校前须知</h2>
+      <div>
+        <details open><summary>需要下载、注册或填写 API Key 吗？</summary><p>直接用浏览器进入游戏即可。剧本和配音已经随游戏打包，游玩无需账号或密钥。</p></details>
+        <details><summary>中途离开，能从上次继续吗？</summary><p>可以。请用同一设备和浏览器回到本站。进度保存在当前浏览器，清除网站数据会清除存档。原分享站与 GitHub Pages 的记录各自保存。</p></details>
+        <details><summary>可以静音或用键盘玩吗？</summary><p>可以。所有语音都有文字。用数字键 1、2、3 选择，空格跳过语音或继续，Esc 关闭面板。设置中还能减少动效。</p></details>
+        <details><summary>选错了怎么办？</summary><p>即使选错，也能走完十幕。通关后点「重返 23:47」开启新周目，已解锁的结局会保留。</p></details>
+      </div>
+    </section>
+    <footer><div class="wrap"><a class="brand" href="#intro"><img src="./seal.svg" width="36" height="36" alt="">青槐中学</a><a class="start" href="./play/">进入游戏<svg aria-hidden="true"><use href="#arrow"/></svg></a></div></footer>
+  </main>
+</body>
+</html>

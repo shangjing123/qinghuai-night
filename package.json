@@ -1,0 +1,42 @@
+{
+  "name": "rules-horror-dungeon",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && next dev --hostname 127.0.0.1",
+    "build": "node scripts/prepare.mjs && next build --webpack",
+    "start": "node scripts/prepare.mjs && next start --hostname 127.0.0.1",
+    "postinstall": "prisma generate",
+    "db:setup": "node scripts/prepare.mjs",
+    "key": "node scripts/configure-key.mjs",
+    "pages": "npm run build && node --import tsx scripts/export-share.mjs --pages",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "lucide-react": "^0.468.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "^0.187.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.3",
+    "prisma": "6.19.3",
+    "tailwindcss": "3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
