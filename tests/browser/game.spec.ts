@@ -23,6 +23,18 @@ for(const wrong of [false,true]){
       await expect(page.locator(".qh-actions button")).toHaveCount(b.choices.length);
       if(!wrong) await shot(page,"shot"+i);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      if(i===8){
+        const count=wrong?2:5;
+        await page.getByText("擦去镜雾",{exact:true}).click();
+        const imprints=page.locator(".qh-impressions i");
+        await expect(imprints).toHaveCount(count);
+        await page.getByText("擦去水汽，读镜后的值班簿").click();
+        await expect(imprints).toHaveCount(count+1);
+        await expect(page.locator(".qh-paper")).toContainText("第五声");
+        await page.getByText("让雾气重新漫上来").click();
+        await expect(imprints).toHaveCount(count);
+        await page.keyboard.press("Escape");
+      }
       const answer=wrong?(b.safe+1)%b.choices.length:b.safe;
       await page.locator(".qh-actions button").nth(answer).click();
       await expect(page.locator(".qh-result h2")).toHaveText(wrong?b.bad:b.good);

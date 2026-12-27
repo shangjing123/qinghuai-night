@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Captions, Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { filmIndex, filmRevision, filmUrl, revisedFilms, type Film } from "@/lib/night-films";
+import { filmIndex, filmRevision, filmUrl, watchedFilms, type Film } from "@/lib/night-films";
 import { useSound } from "./ambience";
 
 const modes = { fresh: "仅未看", all: "每次播放", off: "关闭" } as const;
@@ -17,12 +17,7 @@ function preference(): Mode {
 }
 function readSeen(): Set<Film> {
   try {
-    const current = localStorage.getItem(seenKey);
-    const list: unknown = JSON.parse(current ?? localStorage.getItem("qh-cg-seen-v2") ?? "[]");
-    if (Array.isArray(list)) {
-      return new Set(list.filter(id => Object.hasOwn(filmIndex, id) &&
-        (current !== null || !revisedFilms.has(id))));
-    }
+    return watchedFilms(localStorage);
   } catch { /* A damaged cache never blocks the game. */ }
   return new Set();
 }

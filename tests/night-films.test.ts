@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { firstNight, nightView, stepNight, type NightState } from "../src/lib/night";
-import { sceneFilms, clueFilms, filmIndex, type Film } from "../src/lib/night-films";
+import { sceneFilms, clueFilms, filmIndex, watchedFilms, type Film } from "../src/lib/night-films";
 import { beats } from "../src/lib/night-script";
 
 test("26,244 条路线覆盖全部 60 个镜头，选择之前不泄露结果", () => {
@@ -59,4 +59,14 @@ test("不为旧版选择虚构影片，新周目只按本周目的行动选择�
   const view=nightView("new",42,{phase:"ended",choices:alone,legacyThrough:0,records:[safe]});
   assert.deepEqual(sceneFilms(view),["E3c"]);
   assert.deepEqual(sceneFilms(nightView("new",64,{phase:"ended",choices:safe,legacyThrough:0,records:[alone]})),["E1"]);
+});
+
+test("跨两个剪辑版本升级时只继承没有变化的片段", () => {
+  const seen = (version: string) => [...watchedFilms({
+    getItem: key => key === "qh-cg-seen-" + version ?
+      JSON.stringify(["04-A", "01-B", "02-X", "04-A", null, "bad-id"]) : null,
+  })];
+  assert.deepEqual(seen("v2"), ["02-X"]);
+  assert.deepEqual(seen("v3"), ["04-A", "02-X"]);
+  assert.deepEqual(seen("v4"), ["04-A", "01-B", "02-X"]);
 });

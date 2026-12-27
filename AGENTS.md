@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Qinghuai cinematics
+
+For future cinematic generation and recuts, follow [the project's Google Flow production and review process](docs/cg-flow.md). Keep continuous performances for character motion and check the actual exported frames, including hands and necks. Never wrap portrait photos onto character meshes.

@@ -117,6 +117,8 @@ export function Examine({game,book,close,show}:{show:ShowFilms;game:NightView;bo
   const {say,stopSpeech}=useSound();
   const found=book.notes[round]?.finding===finding;
   const [lit,setLit]=useState(found);
+  const [returned,setReturned]=useState(found);
+  const present = 1 + game.team.filter(friend => !friend.lost).length;
   const [voice,setVoice]=useState<"record"|"other"|null>(found?"record":null);
   const [seen,setSeen]=useState(found?3:0);
   const paper=kind==="tray"||kind==="bed"||kind==="bell"?documents[kind]:null;
@@ -124,9 +126,13 @@ export function Examine({game,book,close,show}:{show:ShowFilms;game:NightView;bo
   useEffect(()=>{stopSpeech();return stopSpeech},[stopSpeech]);
   function flip(){
     setLit(!lit);
+    if(kind==="bell")setReturned(false);
     if(lit){stopSpeech();return}
     if(!found)book.update(round,{finding});
-    show(clueFilms(game,false,true),()=>void say([{text:finding}]));
+    show(clueFilms(game,false,true),()=>{
+      if(kind==="bell")setReturned(true);
+      void say([{text:finding}]);
+    });
   }
   const observe=(bit:number)=>{
     if(!recording)return;
@@ -137,7 +143,9 @@ export function Examine({game,book,close,show}:{show:ShowFilms;game:NightView;bo
       ...(next===3&&!found?[{text:finding}]:[])]));
   };
   return <div className="qh-probe">
-    <div className="qh-memory"><small>旧记录　{number(link)} · {past.title}</small><p>{memo[kind]}</p></div>
+    <div className="qh-memory"><small>旧记录　{number(link)} · {past.title}</small><p aria-live="polite">{kind==="bell" ? (returned
+        ? "你擦过的地方，多了一枚。它在玻璃里面。"
+        : "连你在内，"+present+" 个人。玻璃上，"+present+" 枚手印。") : memo[kind]}</p></div>
     {kind==="seal" && <>
       <div className={"qh-seal-test"+(lit?" lit":"")}>
         <span>广播室　·　封</span><b>{lit?"室内无人　严禁应答":"点名后请答到"}</b>
@@ -147,6 +155,11 @@ export function Examine({game,book,close,show}:{show:ShowFilms;game:NightView;bo
     </>}
     {paper && <>
       <div className={"qh-paper "+kind+(lit?" exposed":"")}>
+        {kind==="bell" && <div className="qh-impressions" role="img"
+          aria-label={"玻璃上的手印共 "+(present+Number(returned))+" 枚"}>
+          {Array.from({length:present},(_,i)=><i key={i}/>)}
+          {returned && <i className="qh-inside"/>}
+        </div>}
         <small>{paper.caption}</small>
         <strong key={String(lit)}>{lit?paper.back:paper.face}</strong>
         <p>{lit?paper.detail:kind==="tray"?"领用联在下一层":kind==="bed"?"上面曾经垫着一张分床单":"四道光，在雾里晃动"}</p>

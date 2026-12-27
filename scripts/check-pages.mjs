@@ -6,7 +6,7 @@ const root=resolve("_site");
 const read=file=>readFileSync(resolve(root,file),"utf8");
 const expected=new Set([".nojekyll","index.html","intro.css","intro.js","seal.svg","cues.json",
   "screens/1.png","screens/2.png","screens/3.png","play/index.html","play/game.css","play/play.js",
-  "play/icon.svg","play/art/campus.webp","play/audio/welcome-a-edge-v1.mp3"]);
+  "play/icon.svg","play/art/campus.webp","play/art/window-print.png","play/audio/welcome-a-edge-v1.mp3"]);
 const game=read("play/play.js");
 const clips=Object.values(JSON.parse(readFileSync("src/lib/night-voices.json","utf8")));
 for(const clip of clips){

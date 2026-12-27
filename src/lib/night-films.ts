@@ -4,13 +4,36 @@ import index from "./night-films.json";
 export type Film = keyof typeof index;
 export const filmIndex = index;
 const clipDirectory = "/cg/";
-export const filmRevision = "v3";
+export const filmRevision = "v4";
 
-// Only these cuts replace the performances from the previous release.
-export const revisedFilms: ReadonlySet<Film> = new Set<Film>([
+const performances: ReadonlySet<Film> = new Set<Film>([
   "02-B", "04-IN", "04-A", "04-B", "04-C", "05-IN", "05-A", "05-B", "05-C",
   "09-A", "10-B", "E1", "E2a", "E2b", "E4a", "E4b",
 ]);
+
+const nightCuts: ReadonlySet<Film> = new Set<Film>([
+  "01-IN", "01-A", "01-B", "02-IN", "02-A", "02-B", "03-IN",
+  "03-A", "03-B", "03-C", "04-T", "05-A", "05-B", "06-IN",
+  "06-A", "06-B", "07-IN", "07-A", "07-C", "08-M", "08-A",
+  "08-B", "08-C", "09-IN", "09-B", "10-IN", "10-A", "E3c",
+  "E4a", "E4b",
+]);
+
+// A visitor can come directly from v2, skipping the v3 cast revision.
+export function watchedFilms(storage: Pick<Storage, "getItem">): Set<Film> {
+  for (const rev of [filmRevision, "v3", "v2"]) {
+    const saved = storage.getItem("qh-cg-seen-" + rev);
+    if (saved === null) continue;
+    const ids: unknown = JSON.parse(saved);
+    if (!Array.isArray(ids)) return new Set();
+    return new Set(ids.filter(id =>
+      typeof id === "string" && Object.hasOwn(filmIndex, id) &&
+      (rev === filmRevision || !nightCuts.has(id as Film)) &&
+      (rev !== "v2" || !performances.has(id as Film))
+    ));
+  }
+  return new Set();
+}
 
 export function filmUrl(id: Film, format: "mp4" | "vtt" = "mp4") {
   return clipDirectory + id + "." + format + "?cut=" + filmRevision;

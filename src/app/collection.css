@@ -324,3 +324,17 @@
  .qh-probe .qh-wave p{margin:1px 0}
  .qh-probe .qh-cta{min-height:44px}
 }
+
+/* The final mark only appears once the projection has released the screen. */
+.qh-paper.bell {padding-top:10px;margin-block:15px}
+.qh-impressions {display:flex;align-items:center;justify-content:center;gap:3px;height:58px;margin-bottom:8px;pointer-events:none}
+.qh-impressions i {width:min(15%,39px);aspect-ratio:178/232;background:url("/art/window-print.png") center/contain no-repeat;
+  filter:saturate(1.5) drop-shadow(0 1px 1px #0005);transform:rotate(-11deg)}
+.qh-impressions i:nth-child(even) {transform:rotate(8deg) translateY(-4px)}
+.qh-impressions i:nth-child(3) {transform:rotate(-2deg) translateY(4px)}
+.qh-paper.exposed .qh-impressions i {opacity:.37;transition:opacity .34s}
+.qh-paper.exposed .qh-impressions .qh-inside {opacity:1;transform:scaleX(-1) rotate(-13deg);
+  filter:saturate(2) contrast(1.25);animation:qh-imprint .85s both}
+@keyframes qh-imprint {0%,50%{opacity:0;clip-path:inset(60% 34% 34% 34% round 50%)}
+  64%{opacity:1} 100%{opacity:1;clip-path:inset(0 round 0)}}
+@media (max-height:650px){.qh-impressions{height:39px}.qh-impressions i{max-height:39px}.qh-paper.bell{margin-block:7px}}
