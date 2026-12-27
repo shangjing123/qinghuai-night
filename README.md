@@ -30,10 +30,10 @@
 </p>
 
 > [!NOTE]
-> The web edition includes all ten acts, all four endings, and recorded Mandarin dialogue. Open it in a browser to play. The game uses Chinese text and supports silent play. No sign-up or API key is required.
+> The web edition includes all ten acts, all four endings, 60 captioned cinematics, and recorded Mandarin dialogue. Open it in a browser to play. The game uses Chinese text and supports silent play. No sign-up or API key is required.
 
 > [!IMPORTANT]
-> **Fictional school horror.** Expect unsettling sound, disappearances, and unreliable memories. Turn sound off or reduce motion in the player settings. Keep private credentials in `.env.local`. The public site never asks for them.
+> **Fictional school horror.** Expect sudden scares, unsettling sound, disappearances, and unreliable memories. Turn sound off or reduce motion in the player settings. Keep private credentials in `.env.local`. The public site never asks for them.
 
 ## What is The Sixth Student ID?
 
@@ -108,6 +108,12 @@ The optional key can also be entered in `.env.local`. Copy [the example](.env.ex
 ### Enter the classroom
 
 Play the 26-second broadcast or enter directly. Use **1**, **2** or **3** to choose. **Space** skips speech or continues after a result. **Esc** closes a panel. There is no decision timer.
+
+### Watch a scene
+
+The game loads one [cinematic](src/lib/night-films.ts) at a time. There are 10 arrivals, 28 choice outcomes, 6 investigations, 2 transitions, 6 conditional scenes and 8 variations across the four endings. A single playthrough reveals only part of the 5 minutes and 20 seconds of footage.
+
+Press Space or Escape to skip. The game remembers watched or skipped clips on this browser. In playback settings, choose unseen clips, all clips or manual playback. Reduced motion disables automatic playback. Rewatching a scene leaves your choices intact.
 
 ### Inspect an exhibit
 

@@ -80,7 +80,7 @@ test("标记、跨幕取证、键盘、手动停留和走散残影", async ({pag
   await page.getByRole("button",{name:/守则.*标记/}).click();
   await page.getByText("存疑",{exact:true}).click();
   await page.reload();
-  await expect(page.locator(".qh-rule em")).toHaveText("存疑");
+  await expect(page.getByRole("button",{name:/守则.*存疑/})).toBeVisible();
   await page.keyboard.press("3");
   await expect(page.locator(".qh-actions")).toBeVisible();
   await page.keyboard.press("1");

@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Check, Fingerprint, PencilLine, ScanLine, Sun } from "lucide-react";
 import type { NightView } from "@/lib/night";
+import type { ShowFilms } from "./night-cinema";
+import { clueFilms } from "@/lib/night-films";
 import { StudentCard } from "./night-shot";
 import { Portrait } from "./ui";
 import { useSound } from "./ambience";
@@ -108,7 +110,7 @@ const documents={
   bed:{caption:"01:31　·　补领收据",face:"纸背有几道浅浅的凹痕",back:"原床位　四〇四 · 靠窗",detail:"最下方，压着你入学时的签名。",open:"用铅笔侧锋拓出压痕",reset:"换一面看收据"},
   bell:{caption:"夜班巡查簿　·　门禁",face:"镜上的水汽挡住了一页纸",back:"一至四声　镜灯试亮",detail:"第五声　换岗 · 侧门解锁",open:"擦去水汽，读镜后的值班簿",reset:"让雾气重新漫上来"},
 };
-export function Examine({game,book,close}:{game:NightView;book:Book;close:()=>void}) {
+export function Examine({game,book,close,show}:{show:ShowFilms;game:NightView;book:Book;close:()=>void}) {
   const {round,scene,log}=game;
   const {kind,link,finding}=scene.evidence!;
   const past=log[link], recording=scene.recording;
@@ -124,15 +126,15 @@ export function Examine({game,book,close}:{game:NightView;book:Book;close:()=>vo
     setLit(!lit);
     if(lit){stopSpeech();return}
     if(!found)book.update(round,{finding});
-    void say([{text:finding}]);
+    show(clueFilms(game,false,true),()=>void say([{text:finding}]));
   }
   const observe=(bit:number)=>{
     if(!recording)return;
     const next=seen|bit;
     setSeen(next);setVoice(bit===1?"record":"other");
     if(!found)book.update(round,{heard:!!(next&1),...(next===3?{finding}:{})});
-    void say([...(bit===1?[{text:recording.player},recording.witness]:[{text:recording.bunk}]),
-      ...(next===3&&!found?[{text:finding}]:[])]);
+    show(clueFilms(game,bit===1 && !(seen&1),next===3 && seen!==3),()=>void say([...(bit===1?[{text:recording.player},recording.witness]:[{text:recording.bunk}]),
+      ...(next===3&&!found?[{text:finding}]:[])]));
   };
   return <div className="qh-probe">
     <div className="qh-memory"><small>旧记录　{number(link)} · {past.title}</small><p>{memo[kind]}</p></div>
@@ -169,6 +171,7 @@ export function Examine({game,book,close}:{game:NightView;book:Book;close:()=>vo
       <button className="qh-probe-key" onClick={flip}><ScanLine size={17}/>{lit?"再看校门前的证":"翻到 23:47 的留影"}</button>
     </>}
     <p className="qh-discovery" aria-live="polite">{found?finding:scene.rule}</p>
+    {found&&<button className="qh-cg-replay" onClick={()=>show(clueFilms(game,!!recording,true),undefined,true)}>重看查验动画</button>}
     <button className="qh-cta" onClick={close}>{found?"已记入档案 · 回到现场":"回到现场"}</button>
   </div>;
 }

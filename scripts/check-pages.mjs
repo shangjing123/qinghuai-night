@@ -13,6 +13,17 @@ for(const clip of clips){
   expected.add("play"+clip.url);
   assert.ok(game.includes("."+clip.url),clip.url+" is not relative to the game");
 }
+const movies=Object.keys(JSON.parse(readFileSync("src/lib/night-films.json","utf8")));
+assert.equal(movies.length,60);
+assert.ok(game.includes("./cg/"));
+for(const id of movies){
+  const base="play/cg/"+id;
+  expected.add(base+".mp4");
+  expected.add(base+".vtt");
+  const video=readFileSync(resolve(root,base+".mp4"));
+  assert.ok(video.length>20000 && video.toString("ascii",4,8)==="ftyp",base);
+  assert.match(read(base+".vtt"),/^WEBVTT[\s\S]+-->/);
+}
 for(const path of expected){
   if(path!==".nojekyll")assert.ok(statSync(resolve(root,path)).size>0,path);
 }
@@ -29,4 +40,4 @@ assert.ok(read("play/game.css").includes("./art/campus.webp"));
 assert.equal((read("play/index.html").match(/<article>/g)||[]).length,10);
 assert.equal((read("play/index.html").match(/<li>/g)||[]).length,28);
 assert.ok(read("index.html").includes('href="./play/"'));
-console.log("Public bundle checked: 10 acts, 28 choices, "+(clips.length+1)+" audio clips.");
+console.log("Public bundle checked: 10 acts, 28 choices, "+(clips.length+1)+" audio clips, "+movies.length+" captioned films.");

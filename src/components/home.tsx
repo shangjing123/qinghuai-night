@@ -66,7 +66,7 @@ export function Home() {
       }}>{airing ? <Square size={14}/> : <Radio size={17}/>}{airing ? "停止广播" : "听入场广播 · 26 秒"}</button>
       {progress?.ending && <ReturnToSchool onStart={()=>void enter(true)} disabled={busy}/>}
       <button className={progress?.ending?"qh-quiet qh-last":"qh-cta"} disabled={busy} onClick={()=>void enter()}>{busy ? "正在开门…" : cta}<ArrowRight size={20}/></button>
-      {progress?.collected ? <Collection game={progress}/> : <small>十幕 · 不限时 · 选错也能走到天亮</small>}
+      {progress?.collected ? <Collection game={progress}/> : <small>十幕 · 含突发惊吓 · 动画可跳过</small>}
       {error && <p role="alert">{error}</p>}
       {archive && <a className="qh-legacy" href={"/game/"+archive}>查看旧版存档</a>}
     </div>

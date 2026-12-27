@@ -6,6 +6,7 @@ process.chdir(fileURLToPath(new URL("..",import.meta.url)));
 const require=createRequire(import.meta.url);
 const esbuild=createRequire(require.resolve("tsx"))("esbuild");
 const {beats,cast,hook,fullGate,passage}=require("../src/lib/night-script.ts");
+const movies=Object.keys(require("../src/lib/night-films.json"));
 const manifest=require("../src/lib/night-voices.json");
 const pages=process.argv.includes("--pages");
 const target=resolve(pages?"_site/play":"sites/qinghuai-id/dist");
@@ -23,7 +24,9 @@ if(pages){
   writeFileSync(out+"/.nojekyll","");
 }
 mkdirSync(target,{recursive:true});
-for (const url of ["/icon.svg","/art/campus.webp","/audio/welcome-a-edge-v1.mp3", ...Object.values(manifest).map(c=>c.url)]) {
+for (const url of ["/icon.svg","/art/campus.webp","/audio/welcome-a-edge-v1.mp3",
+  ...movies.flatMap(id=>["/cg/"+id+".mp4","/cg/"+id+".vtt"]),
+  ...Object.values(manifest).map(c=>c.url)]) {
   const to=target+url;
   mkdirSync(dirname(to),{recursive:true});
   copyFileSync("public"+url,to);
@@ -34,6 +37,9 @@ await esbuild.build({
   target:["es2022"], define:{"process.env.NODE_ENV":'"production"'},
   alias:{"@":resolve("src")},
   plugins:[{name:"independent-visitor",setup(build){
+    if(pages)build.onLoad({filter:/night-films\.ts$/},({path})=>({
+      contents:readFileSync(path,"utf8").replace('"/cg/"','"./cg/"'),loader:"ts"
+    }));
     if(pages)build.onLoad({filter:/night-voices\.json$/},()=>({
       contents:JSON.stringify(Object.fromEntries(Object.entries(manifest).map(([key,v])=>[key,{...v,url:"."+v.url}]))),loader:"json"
     }));
@@ -76,4 +82,4 @@ const html=[
   articles,'<a class="return" href="#story">返回封面</a></section></body></html>'
 ].join("\n");
 writeFileSync(target+"/index.html",pages?html.replace(/(href|src)="\//g,'$1="./'):html);
-console.log("Written public package",beats.length,"scenes,",Object.keys(manifest).length+1,"clips");
+console.log("Written public package",beats.length,"scenes,",Object.keys(manifest).length+1,"audio clips,",movies.length,"films");

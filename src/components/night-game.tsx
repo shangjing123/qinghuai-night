@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, ChevronLeft, Download, AudioLines, Pause, Settings2, SkipForward, ScanLine, FastForward } from "lucide-react";
+import { ArrowRight, Clapperboard, BookOpen, ChevronLeft, Download, AudioLines, Pause, Settings2, SkipForward, ScanLine, FastForward } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { NightView } from "@/lib/night";
 import type { SpeechLine } from "@/lib/speech";
 import { useSound, SoundButton } from "./ambience";
+import { sceneFilms } from "@/lib/night-films";
+import { useCinema } from "./night-cinema";
 import { Modal, Portrait } from "./ui";
 import { NightShot } from "./night-shot";
 import { saveNightImage } from "./share";
@@ -49,11 +51,15 @@ export function NightGame({ initial }: { initial: NightView }) {
   const current = log[round];
   const clue=scene.evidence;
   const { enable, play, setMood, speech, say, stopSpeech, skipSpeech, muted, toggle, voiceEnabled, toggleVoice, voiceNotice, reduced, toggleReduced } = useSound();
-  const tell = useCallback(() => {
+  const cinema = useCinema();
+  const {show, active} = cinema;
+  const tell = useCallback((heardAnswer = false) => {
     setFinished(null);
-    void say(soundtrack(game)).then(done=>{ if(done) setFinished(game.version); });
+    const lines = soundtrack(game);
+    if (heardAnswer && game.phase === "result" && game.log[game.round].response) lines.shift();
+    void say(lines).then(done=>{ if(done) setFinished(game.version); });
   },[game,say]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     setAuto(localStorage.getItem("qh-autoplay")==="on");
     setQuick(localStorage.getItem("qh-fast")==="on");
     enable();
@@ -70,18 +76,19 @@ export function NightGame({ initial }: { initial: NightView }) {
     const reset=window.setTimeout(()=>{setShield(false);previousHit.current=null},425);
     return ()=>clearTimeout(reset);
   },[version]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     setFeedback("");
     if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
     window.scrollTo({top:0,left:0,behavior:"instant"});
     setMood(ending ? "ending" : current?.wrong ? "death" : phase==="choose" ? "choice" : "explore",Math.floor(round/2)+1);
-    if (current && !ending) play(current.wrong ? current.loss ? "death" : "heart" : "safe");
-    // Replays can skip familiar setup. The last exchange varies with the team.
-    if (run<=1 || phase!=="choose" || round===game.total-1 || localStorage.getItem("qh-fast")!=="on") tell();
+    show(sceneFilms(game), played => {
+      if (!played && current && !ending) play(current.wrong ? current.loss ? "death" : "heart" : "safe");
+      if (run<=1 || phase!=="choose" || round===game.total-1 || localStorage.getItem("qh-fast")!=="on") tell(played);
+    });
     return stopSpeech;
-  },[game,current,ending,phase,round,run,setMood,play,stopSpeech,tell]);
+  },[game,current,ending,phase,round,run,setMood,play,stopSpeech,tell,show]);
   const act = useCallback(async (option?:number|"replay")=>{
-    if (lock.current || (game.ending && option!=="replay") || panel) return;
+    if (active || lock.current || (game.ending && option!=="replay") || panel) return;
     lock.current = true; setBusy(true); setError(""); stopSpeech();
     const url = "/api/sessions/"+game.id;
     const action=option==="replay"?{type:"new-run"}:option===undefined?{type:"continue"}:{type:"answer",option};
@@ -93,8 +100,8 @@ export function NightGame({ initial }: { initial: NightView }) {
       setGame(await response.json());
     } catch { setError("写入暂时中断，请再点一次。已保存的选择不会改变。"); }
     finally { lock.current=false; setBusy(false); }
-  },[game,stopSpeech,panel]);
-  const flowing = phase==="result" && auto && !panel && !busy && !error && !hidden;
+  },[game,stopSpeech,panel,active]);
+  const flowing = phase==="result" && auto && !panel && !busy && !error && !hidden && !active;
   useEffect(()=>{
     if (!flowing || finished!==version) return;
     const timer = window.setTimeout(()=>void act(),muted || !voiceEnabled || voiceNotice ? 8500 : 4200);
@@ -136,6 +143,11 @@ export function NightGame({ initial }: { initial: NightView }) {
     if (!voiceEnabled) toggleVoice();
     tell();
   }}>{speech?<SkipForward size={16}/>:<AudioLines size={16}/>}{speech?"跳过语音":"听本段"}</button>;
+  const movies = sceneFilms(game);
+  const replay = movies.length > 0 && <button className="qh-cg-replay" disabled={busy}
+    onClick={()=>show(movies,()=>{if(phase==="result")setFinished(version)},true)}>
+    <Clapperboard size={15}/>{ending?"重看结局动画":phase==="choose"?"重看入场":"重看结果"}
+  </button>;
   return <main className="app-shell qh qh-game" data-ink={Math.min(ink,3)} data-run={run} data-phase={phase}
     onPointerDownCapture={e=>{caughtPointer.current=repeatedAt(e.clientX,e.clientY)}}
     onClickCapture={e=>{
@@ -145,7 +157,7 @@ export function NightGame({ initial }: { initial: NightView }) {
         caughtPointer.current=false;
         e.preventDefault(); e.stopPropagation(); return;
       }
-      if(el.matches(".qh-result .qh-cta,.qh-actions button,.qh-replay,.qh-probe .qh-cta")){
+      if(el.matches(".qh-result .qh-cta,.qh-actions button,.qh-replay,.qh-probe .qh-cta,.qh-cinema button")){
         previousHit.current={x:e.clientX,y:e.clientY,until:performance.now()+420};
       } else if(!el.closest(".modal"))previousHit.current=null;
     }}>
@@ -165,6 +177,7 @@ export function NightGame({ initial }: { initial: NightView }) {
       <h1>{ending.title}</h1>
       <p className={ending.text.length>45?"long-ending":""}>{ending.text.replace("……又","\n……又")}</p>
       <aside>同行 {team.filter(p=>!p.lost).length+1} 人　·　空证墨痕 {ink} 道</aside>
+      {replay}
       <Collection game={game}/>
       <ReturnToSchool onStart={()=>void act("replay")} disabled={busy||shield}/>
       <div className="qh-after">
@@ -181,7 +194,7 @@ export function NightGame({ initial }: { initial: NightView }) {
     </section> : <>
       <section key={"shot"+round} className={"qh-frame"+(current?.wrong?" qh-ink":"")}>
         <NightShot round={round} compared={round===9 && !!book.notes[9]?.finding && panel!=="probe"}/>
-        <div className="qh-clapper"><span><i/>{scene.time}</span><span>{num(round+1)} / {game.total}</span></div>
+        <div className="qh-clapper"><span><i/>{scene.time}</span>{replay}<span>{num(round+1)} / {game.total}</span></div>
         <div className="qh-echoes" aria-hidden="true">{team.map((p,i)=>p.lost?<span key={p.voice} className={"ghost-"+i}><Portrait index={i} dead/></span>:null)}</div>
         <h1>{scene.title}</h1>
         {clue && phase==="choose" && <button className="qh-open-probe" onClick={()=>setPanel("probe")}><ScanLine size={16}/>{book.notes[round]?.finding?"已查验":clue.label}</button>}
@@ -221,14 +234,16 @@ export function NightGame({ initial }: { initial: NightView }) {
       </div>
     </>}
     {panel && <Modal title={panel==="settings"?"播放设置":panel==="probe"?clue!.label:ending?"十幕真相":"同行与记录"} onClose={()=>setPanel(null)}>
-      {panel==="log"? <Archive game={game} book={book}/> : panel==="probe"?<Examine game={game} book={book} close={()=>setPanel(null)}/> : <div className="qh-notes">
+      {panel==="log"? <Archive game={game} book={book}/> : panel==="probe"?<Examine game={game} show={show} book={book} close={()=>setPanel(null)}/> : <div className="qh-notes">
         <button className="setting-row" onClick={toggle}><span>环境声与配音</span><span>{muted?"关":"开"}</span></button>
         <button className="setting-row" onClick={toggleVoice}><span>角色人声</span><span>{voiceEnabled?"开":"关"}</span></button>
+        {cinema.settings}
         <button className="setting-row" onClick={toggleReduced}><span>减少动效</span><span>{reduced?"开":"关"}</span></button>
         <button className="setting-row" onClick={changeAuto}><span>自动进入下一幕<small>只在结果揭晓后生效，永远等你选择。</small></span><span>{auto?"开":"关"}</span></button>
         {run>1 && <button className="setting-row" onClick={changeQuick}><span>跳过已读配音<small>跳过前九幕选择前的配音。保留取证、结果和终章，仍需手动选择。</small></span><span>{quick?"开":"关"}</span></button>}
         <p>数字键 1 / 2 / 3 选择，空格跳过语音或继续。点守则可标记真伪。</p>
       </div>}
     </Modal>}
+    {cinema.player}
   </main>;
 }

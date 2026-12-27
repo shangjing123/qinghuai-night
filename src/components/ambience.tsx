@@ -16,6 +16,7 @@ type VoiceState = { line: SpeechLine; index: number; total: number; progress: nu
 type Sound = {
   muted: boolean; toggle: () => void; enable: () => void;
   play: (kind: "heart" | "death" | "safe") => void;
+  duckFilm: (active: boolean) => void;
   setMood: (mood: SoundMood, scene?: number) => void;
   reduced: boolean; toggleReduced: () => void;
   voiceEnabled: boolean; toggleVoice: () => void;
@@ -47,6 +48,11 @@ export function Ambience({ children }: { children: ReactNode }) {
   const mutedRef = useRef(true), voiceRef = useRef(true);
   const mood = useRef<{mood: SoundMood; scene: number}>({mood:"archive",scene:0});
   const queue = useRef<{ controller: AbortController; skipped: boolean } | null>(null);
+  const filming = useRef(false);
+  const duckFilm = useCallback((active: boolean) => {
+    filming.current = active;
+    engine.current?.setDucked(active || !!queue.current);
+  }, []);
   const stopSpeech = useCallback(() => { queue.current?.controller.abort(); }, []);
   const skipSpeech = useCallback(() => {
     if (queue.current) { queue.current.skipped = true; queue.current.controller.abort(); }
@@ -54,6 +60,7 @@ export function Ambience({ children }: { children: ReactNode }) {
   const init = useCallback(() => {
     if (!engine.current) {
       engine.current = new Soundscape();
+      if (filming.current) engine.current.setDucked(true);
       engine.current.setMood(mood.current.mood, mood.current.scene);
     }
     return engine.current;
@@ -114,7 +121,7 @@ export function Ambience({ children }: { children: ReactNode }) {
     } finally {
       external?.removeEventListener("abort", abort);
       if (queue.current === current) {
-        queue.current = null; audio.setDucked(false); setSpeech(null);
+        queue.current = null; audio.setDucked(filming.current); setSpeech(null);
       }
     }
   }, [init, stopSpeech]);
@@ -134,7 +141,7 @@ export function Ambience({ children }: { children: ReactNode }) {
     const next = !reduced; setReduced(next);
     localStorage.setItem("rules-reduced", String(next)); document.documentElement.dataset.reduced = String(next);
   };
-  return <Context.Provider value={{muted,toggle,enable,play,setMood,reduced,toggleReduced,voiceEnabled,toggleVoice,say,stopSpeech,skipSpeech,speech,voiceNotice}}>{children}</Context.Provider>;
+  return <Context.Provider value={{muted,toggle,enable,play,setMood,duckFilm,reduced,toggleReduced,voiceEnabled,toggleVoice,say,stopSpeech,skipSpeech,speech,voiceNotice}}>{children}</Context.Provider>;
 }
 
 export function VoicePanel({ onReplay }: { onReplay?: () => void }) {

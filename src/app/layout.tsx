@@ -3,6 +3,7 @@ import { Ambience } from "@/components/ambience";
 import "./globals.css";
 import "./night.css";
 import "./collection.css";
+import "./cinema.css";
 export const metadata: Metadata = {
   title: "青槐中学 · 第六张学生证",
   description:

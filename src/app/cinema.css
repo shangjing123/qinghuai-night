@@ -1,0 +1,44 @@
+.qh .qh-cg-replay {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px;
+  padding:0 10px; font:13px var(--serif); letter-spacing:.08em; color:#e4e6dc;
+  background:#081215b8; border:1px solid #b7cbbc50; border-radius:3px;
+}
+.qh-clapper .qh-cg-replay { margin:-6px 0; z-index:1 }
+.qh .qh-cg-replay:is(:hover,:focus-visible) { border-color:#e18c73 }
+.qh-probe .qh-cg-replay,.qh-finale .qh-cg-replay { margin:6px auto }
+html:has(.qh-cinema[open]) { overflow:hidden }
+.qh-cinema {
+  position:fixed; inset:0; margin:0; padding:0; width:100%; max-width:none;
+  height:100vh; height:100dvh; max-height:none; color:#ebece1; border:0;
+  background:#020405; overscroll-behavior:contain; overflow:hidden;
+}
+.qh-cinema::backdrop { background:black }
+.qh-cinema[open] { display:grid; place-items:center }
+.qh-screen { width:min(100%,max(300px,56.25dvh)); height:100%; min-height:0; position:relative }
+.qh-screen video { display:block; width:100%; height:100%; object-fit:contain; background:#020405 }
+.qh-screen video::cue { font:500 clamp(14px,2dvh,20px) var(--serif); background:#040809bc; color:#ede9db }
+.qh-film-top,.qh-film-controls {
+  position:absolute; inset-inline:0; display:flex; align-items:center; gap:4px;
+  padding-inline:clamp(8px,4vw,18px); font:13px var(--serif); text-shadow:0 1px 6px #000;
+}
+.qh-film-top { top:0; padding-top:max(8px,env(safe-area-inset-top)); padding-bottom:18px; background:linear-gradient(#010709ac,transparent) }
+.qh-film-top span { margin-right:auto; margin-left:8px; font-size:11px; letter-spacing:.14em; color:#dae1d8 }
+.qh-film-top span::before { content:""; display:inline-block; width:6px; height:6px; margin:0 8px 1px 0; background:#df6655; border-radius:50%; box-shadow:0 0 8px #ea735d88 }
+.qh-screen button {
+  background:#080e1166; color:inherit; border:1px solid #c8d4ca38; border-radius:50%;
+  display:flex; justify-content:center; align-items:center; min-width:42px; height:42px;
+}
+.qh-screen button:hover,.qh-screen button:focus-visible { color:#fff; border-color:#e7b5a1 }
+.qh-screen button[aria-pressed=true] { background:#d7e3d9; color:#10181b }
+.qh-film-controls { bottom:0; gap:14px; padding-top:20px; padding-bottom:max(12px,env(safe-area-inset-bottom)); background:linear-gradient(transparent,#010407db) }
+.qh-film-controls button:last-child { min-width:82px; gap:7px; border-radius:24px; font-size:14px; letter-spacing:.1em }
+.qh-film-controls progress { min-width:0; width:0; flex:1; height:2px; appearance:none; border:0; background:#ffffff40; color:#dda994 }
+.qh-film-controls progress::-webkit-progress-bar { background:transparent }
+.qh-film-controls progress::-webkit-progress-value { background:#dda994 }
+.qh-film-controls progress::-moz-progress-bar { background:#dda994 }
+@media(max-height:540px) and (orientation:landscape) {
+  .qh-screen { width:100% }
+  .qh-film-controls { width:170px; margin-left:auto }
+  .qh-film-top { background:none }
+  .qh-film-top span { max-width:88px }
+}
