@@ -6,10 +6,13 @@ test.beforeEach(async ({page}) => {
 });
 
 test("动画隔离数字键和跳过手势，重播不写档，查验动画结束仍留在物证", async ({page}) => {
+  // Watching the first cut must not suppress the remastered clips.
+  await page.addInitScript(() => localStorage.setItem("qh-cg-seen-v1", '["01-IN","01-A"]'));
   await page.goto("/");
   await page.getByText("进入青槐中学").click();
   const video = page.locator(".qh-cinema video");
-  await expect(video).toHaveAttribute("src","/cg/01-IN.mp4");
+  await expect(video).toHaveAttribute("src","/cg/01-IN.mp4?cut=v2");
+  await expect(video.locator("track")).toHaveAttribute("src","/cg/01-IN.vtt?cut=v2");
   await expect.poll(()=>video.evaluate((v:HTMLVideoElement)=>v.currentTime)).toBeGreaterThan(0);
   await page.getByLabel("暂停播放").click();
   await expect(video).toHaveJSProperty("paused",true);
@@ -19,19 +22,19 @@ test("动画隔离数字键和跳过手势，重播不写档，查验动画结�
   await page.keyboard.press("Space");
   await expect(video).toHaveCount(0);
   await page.getByText("重看入场").click();
-  await expect(video).toHaveAttribute("src","/cg/01-IN.mp4");
+  await expect(video).toHaveAttribute("src","/cg/01-IN.mp4?cut=v2");
   await expect(page.getByText("跳过",{exact:true})).toBeInViewport();
   await page.getByText("跳过",{exact:true}).click();
   await page.keyboard.press("1");
-  await expect(video).toHaveAttribute("src","/cg/01-A.mp4");
+  await expect(video).toHaveAttribute("src","/cg/01-A.mp4?cut=v2");
   await page.keyboard.press("Space");
   await expect(page.locator(".qh-result")).toBeVisible();
   await page.keyboard.press("Space");
-  await expect(video).toHaveAttribute("src","/cg/02-IN.mp4");
+  await expect(video).toHaveAttribute("src","/cg/02-IN.mp4?cut=v2");
   await page.keyboard.press("Escape");
   await page.locator(".qh-open-probe").click();
   await page.locator(".qh-probe-key").click();
-  await expect(video).toHaveAttribute("src","/cg/02-X.mp4");
+  await expect(video).toHaveAttribute("src","/cg/02-X.mp4?cut=v2");
   await page.keyboard.press("Escape");
   await expect(page.locator(".qh-discovery")).toBeVisible();
   await page.locator(".qh-probe .qh-cta").click();
@@ -42,11 +45,11 @@ test("动画隔离数字键和跳过手势，重播不写档，查验动画结�
 });
 
 test("视频不可用时仍能推进，错误不记为已观看", async ({page}) => {
-  await page.route("**/cg/*.mp4",route=>route.abort());
+  await page.route(/\/cg\/[^/]+\.mp4(?:\?.*)?$/,route=>route.abort());
   await page.goto("/");
   await page.getByText("进入青槐中学").click();
   await page.locator(".qh-actions button").last().click();
   await expect(page.locator(".qh-cinema")).toHaveCount(0);
   await expect(page.locator(".qh-result")).toBeVisible();
-  expect(await page.evaluate(()=>localStorage.getItem("qh-cg-seen-v1"))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem("qh-cg-seen-v2"))).toBeNull();
 });

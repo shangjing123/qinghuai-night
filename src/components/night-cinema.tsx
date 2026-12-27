@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Captions, Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { clipDirectory, filmIndex, type Film } from "@/lib/night-films";
+import { filmIndex, filmRevision, filmUrl, type Film } from "@/lib/night-films";
 import { useSound } from "./ambience";
 
 const modes = { fresh: "仅未看", all: "每次播放", off: "关闭" } as const;
 type Mode = keyof typeof modes;
-const seenKey = "qh-cg-seen-v1";
+const seenKey = "qh-cg-seen-" + filmRevision;
 const modeKey = "qh-cg-mode";
 function preference(): Mode {
   try {
@@ -169,9 +169,9 @@ function Screen({id, finish}: {id: Film; finish: (result: "ended" | "skip" | "er
     onCancel={e => {e.preventDefault(); end("skip");}}>
     <div className="qh-screen">
       <video ref={media} playsInline preload="auto" disablePictureInPicture muted={quiet}
-        src={clipDirectory+id+".mp4"} onEnded={() => end("ended")} onError={() => end("error")}
+        src={filmUrl(id)} onEnded={() => end("ended")} onError={() => end("error")}
         onTimeUpdate={e => setElapsed(e.currentTarget.currentTime)}>
-        <track kind="captions" label="简体中文" srcLang="zh" src={clipDirectory+id+".vtt"}/>
+        <track kind="captions" label="简体中文" srcLang="zh" src={filmUrl(id, "vtt")}/>
       </video>
       <div className="qh-film-top">
         <span>青槐中学　/　{paused ? "暂停" : "夜间影像"}</span>

@@ -3,7 +3,12 @@ import index from "./night-films.json";
 
 export type Film = keyof typeof index;
 export const filmIndex = index;
-export const clipDirectory = "/cg/";
+const clipDirectory = "/cg/";
+export const filmRevision = "v2";
+
+export function filmUrl(id: Film, format: "mp4" | "vtt" = "mp4") {
+  return clipDirectory + id + "." + format + "?cut=" + filmRevision;
+}
 
 function validate(ids: string[]) {
   return ids.filter((id): id is Film => Object.hasOwn(index, id));

@@ -6,7 +6,8 @@ process.chdir(fileURLToPath(new URL("..",import.meta.url)));
 const require=createRequire(import.meta.url);
 const esbuild=createRequire(require.resolve("tsx"))("esbuild");
 const {beats,cast,hook,fullGate,passage}=require("../src/lib/night-script.ts");
-const movies=Object.keys(require("../src/lib/night-films.json"));
+const {filmIndex,filmRevision}=require("../src/lib/night-films.ts");
+const movies=Object.keys(filmIndex);
 const manifest=require("../src/lib/night-voices.json");
 const pages=process.argv.includes("--pages");
 const target=resolve(pages?"_site/play":"sites/qinghuai-id/dist");
@@ -74,7 +75,7 @@ const articles=beats.map((b,i)=>[
 const html=[
   '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
   '<title>青槐中学 · 第六张学生证｜规则怪谈互动游戏</title><meta name="description" content="五个人，六张学生证。十幕校园怪谈互动游戏，四个结局。可直接阅读十幕台词、守则与选项。">',
-  '<meta name="theme-color" content="#0a1114"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/game.css"><script defer src="/play.js"></script></head>',
+  '<meta name="theme-color" content="#0a1114"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/game.css"><script defer src="/play.js?cut='+filmRevision+'"></script></head>',
   '<body><div id="story"><header class="text-intro"><h1>青槐中学 · 第六张学生证</h1><p>'+hook+'</p><noscript><p>开启 JavaScript 可进行互动游戏，以下为可直接阅读的剧情。</p></noscript></header></div>',
   '<section id="text" aria-label="十幕剧情与选项"><a class="return" href="#story">返回封面</a>',
   '<h2>第六张学生证</h2><p>青槐中学 · 校园规则怪谈</p><p>从深夜到天亮，你和楚遥、陆川、林念、周既白一起寻找出口。听同伴讨论，辨别守则真假，每幕选择一次。锁定后才能看到后果。判断失误会留下墨痕，也可能与队友走散。即使选错也能走完十幕。通关后可重返 23:47，收集四种结局。</p>',

@@ -115,6 +115,8 @@ The game loads one [cinematic](src/lib/night-films.ts) at a time. There are 10 a
 
 Press Space or Escape to skip. The game remembers watched or skipped clips on this browser. In playback settings, choose unseen clips, all clips or manual playback. Reduced motion disables automatic playback. Rewatching a scene leaves your choices intact.
 
+The remastered edition tracks watched clips separately. Your saved choices, endings and playback preferences carry over.
+
 ### Inspect an exhibit
 
 Look for the investigation button in acts 2, 5, 7, 8, 9 and 10. Evidence is optional. Compare what you hear with what you did earlier. The recorded response is a performed line. The game does not record your microphone.
