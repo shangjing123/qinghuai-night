@@ -115,7 +115,7 @@ The game loads one [cinematic](src/lib/night-films.ts) at a time. There are 10 a
 
 Press Space or Escape to skip. The game remembers watched or skipped clips on this browser. In playback settings, choose unseen clips, all clips or manual playback. Reduced motion disables automatic playback. Rewatching a scene leaves your choices intact.
 
-The remastered edition tracks watched clips separately. Your saved choices, endings and playback preferences carry over.
+This edition uses Google Flow video and stills in 16 recut scenes. With unseen clips selected, the other 44 keep their watched status from the previous edition. Your saved choices, endings and playback preferences carry over.
 
 ### Inspect an exhibit
 

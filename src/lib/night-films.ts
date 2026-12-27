@@ -4,7 +4,13 @@ import index from "./night-films.json";
 export type Film = keyof typeof index;
 export const filmIndex = index;
 const clipDirectory = "/cg/";
-export const filmRevision = "v2";
+export const filmRevision = "v3";
+
+// Only these cuts replace the performances from the previous release.
+export const revisedFilms: ReadonlySet<Film> = new Set<Film>([
+  "02-B", "04-IN", "04-A", "04-B", "04-C", "05-IN", "05-A", "05-B", "05-C",
+  "09-A", "10-B", "E1", "E2a", "E2b", "E4a", "E4b",
+]);
 
 export function filmUrl(id: Film, format: "mp4" | "vtt" = "mp4") {
   return clipDirectory + id + "." + format + "?cut=" + filmRevision;
